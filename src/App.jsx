@@ -1,5 +1,6 @@
+import { FormRoutes } from './components/FormWindow'
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, Route, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import RoleGuard from './components/RoleGuard.jsx'
@@ -183,7 +184,7 @@ const Shell = () => {
         style={{ width: isDesktop ? `${sidebarWidth}px` : 'min(224px, 86vw)' }}
       >
         <div className="border-b border-white/10 px-4 pb-5 pt-14">
-          <img src="/success-logo.svg" alt="Success HR Solutions" className="mx-auto h-auto w-[168px] object-contain" />
+          <img src="/success-logo.jpg" alt="Success HR Solutions" className="mx-auto h-auto w-[168px] object-contain" />
         </div>
 
         <div className="space-y-5 px-3 py-5">
@@ -327,8 +328,14 @@ const HomeRedirect = () => {
   return <Navigate to={redirectPathForRole(role)} replace />
 }
 
-const App = () => (
-  <Routes>
+const employeeForms = ['new', ':id'].map(part => ({
+  path: '/employee/candidates/' + part, list: '/employee/candidates',
+  title: part === 'new' ? 'Add candidate' : 'Edit candidate', element: <CandidateForm />
+}))
+
+const App = () => {
+  const allowed = useSelector(state => state.auth.accessToken && state.auth.role === 'crm_employee')
+  return <FormRoutes windows={allowed ? employeeForms : []}>
     <Route path="/login" element={<LoginPage />} />
     <Route element={<ProtectedRoute />}>
       <Route element={<Shell />}>
@@ -342,13 +349,11 @@ const App = () => (
         <Route element={<RoleGuard allowedRoles={['crm_employee']} />}>
           <Route path="/employee/dashboard" element={<Navigate to="/employee/candidates" replace />} />
           <Route path="/employee/candidates" element={<CandidateList />} />
-          <Route path="/employee/candidates/new" element={<CandidateForm mode="create" />} />
-          <Route path="/employee/candidates/:id" element={<CandidateForm mode="edit" />} />
         </Route>
       </Route>
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>
-)
+  </FormRoutes>
+}
 
 export default App

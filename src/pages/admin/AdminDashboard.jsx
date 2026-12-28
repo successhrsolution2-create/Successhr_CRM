@@ -1,3 +1,4 @@
+import LeadWorkspace from './LeadWorkspace'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../../api/axiosInstance.js'
@@ -13,6 +14,8 @@ const Stat = ({ label, value, tone = 'border-slate-200' }) => (
 )
 
 const AdminDashboard = () => {
+  const [action, setAction] = useState('')
+  const [version, refresh] = useState(0)
   const [reports, setReports] = useState(null)
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
@@ -20,7 +23,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     const loadDashboard = async () => {
       try {
-        setLoading(true)
+        if (!version) setLoading(true)
         const [reportResponse, employeeResponse] = await Promise.all([
           api.get('/admin/reports'),
           api.get('/admin/employees?limit=8')
@@ -36,7 +39,7 @@ const AdminDashboard = () => {
     }
 
     loadDashboard()
-  }, [])
+  }, [version])
 
   const columns = [
     { key: 'name', label: 'Name' },
@@ -65,6 +68,14 @@ const AdminDashboard = () => {
         <p className="mt-2 text-sm text-slate-600">Today and total CRM activity across all employees.</p>
       </div>
 
+      <div className="flex gap-3">
+        <button type="button" className="crm-button-secondary" onClick={() => setAction('import')}>Import Excel</button>
+        <button type="button" className="crm-button-primary" onClick={() => setAction('add')}>Add Candidate</button>
+      </div>
+      {action && <LeadWorkspace action={action} onClose={() => setAction('')} onSaved={message => {
+        if (message) toast.success(message)
+        refresh(n => n + 1)
+      }} />}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Stat label="Total Candidates" value={reports?.candidates?.total} tone="border-brand-blue/30" />
         <Stat label="Total Employees" value={reports?.employees?.total} tone="border-slate-200" />

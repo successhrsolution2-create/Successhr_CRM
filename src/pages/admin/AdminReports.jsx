@@ -1,3 +1,4 @@
+import LeadWorkspace from './LeadWorkspace'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../../api/axiosInstance.js'
@@ -14,6 +15,7 @@ import {
 
 const defaultFilters = {
   employeeId: '',
+  managerId: '',
   candidateClass: '',
   callStatus: '',
   interested: '',
@@ -31,6 +33,11 @@ const Stat = ({ label, value }) => (
 
 const AdminReports = ({ initialView = 'reports' }) => {
   const [view, setView] = useState(initialView)
+  const [windowState, setWindowState] = useState(null)
+  const [selected, setSelected] = useState([])
+  const [version, refresh] = useState(0)
+  const [myManagerId, setMyManagerId] = useState('')
+  const [managers, setManagers] = useState([])
   const [filters, setFilters] = useState(defaultFilters)
   const [activeFilters, setActiveFilters] = useState(defaultFilters)
   const [employees, setEmployees] = useState([])
@@ -53,7 +60,8 @@ const AdminReports = ({ initialView = 'reports' }) => {
   useEffect(() => {
     const loadEmployees = async () => {
       try {
-        const response = await api.get('/admin/employees?limit=100')
+        const response = await api.get('/admin/leads/options')
+        setManagers(response.data.data.managers)
         setEmployees(response.data.data?.employees || [])
       } catch (error) {
         toast.error(getErrorMessage(error, 'Failed to load employees'))
@@ -73,6 +81,7 @@ const AdminReports = ({ initialView = 'reports' }) => {
         ])
 
         setReports(reportResponse.data.data)
+        setSelected([])
         setCandidates(candidateResponse.data.data?.candidates || [])
         setPagination(candidateResponse.data.data?.pagination || null)
       } catch (error) {
@@ -83,7 +92,7 @@ const AdminReports = ({ initialView = 'reports' }) => {
     }
 
     loadData()
-  }, [activeFilters, query])
+  }, [activeFilters, query, version])
 
   const updateFilter = (field, value) => {
     setFilters((current) => ({ ...current, [field]: value }))
@@ -110,9 +119,25 @@ const AdminReports = ({ initialView = 'reports' }) => {
     }
   }
 
+  const canManage = row => !myManagerId || row.managerId === myManagerId
+  const available = candidates.filter(canManage).map(r => r._id)
   const columns = [
+    {
+      key: 'choose',
+      label: <input type="checkbox" aria-label="Select all leads" checked={!!available.length && selected.length === available.length} disabled={!available.length}
+        onChange={e => setSelected(e.target.checked ? available : [])} />,
+      render: row => <input type="checkbox" aria-label={'Select ' + row.candidateName} checked={selected.includes(row._id)} disabled={!canManage(row)}
+        onChange={e => setSelected(e.target.checked ? [...selected, row._id] : selected.filter(id => id !== row._id))} />
+    },
+    {
+      key: 'actions', label: 'Actions', render: row => <div className="flex gap-3 text-sm font-semibold text-primary">
+        <button type="button" onClick={() => setWindowState({ action: 'view', candidate: row })}>View</button>
+        {canManage(row) && <button type="button" onClick={() => setWindowState({ action: 'edit', candidate: row })}>Edit</button>}
+      </div>
+    },
     { key: 'candidateName', label: 'Candidate' },
     { key: 'mobileNumber', label: 'Mobile' },
+    { key: 'manager', label: 'Manager', render: row => row.manager?.name || '-' },
     { key: 'jobProfile', label: 'Job Profile' },
     {
       key: 'employee',
@@ -166,12 +191,29 @@ const AdminReports = ({ initialView = 'reports' }) => {
         </div>
       </div>
 
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="crm-button-secondary" onClick={() => setWindowState({ action: 'import' })}>Import Excel</button>
+          <button type="button" className="crm-button-primary" onClick={() => setWindowState({ action: 'add' })}>Add Candidate</button>
+        </div>
+      {windowState && <LeadWorkspace {...windowState} onClose={() => setWindowState(null)} onSaved={message => {
+        if (message) toast.success(message)
+        refresh(n => n + 1)
+      }} />}
+
       <form className="rounded-md border border-line bg-white p-4 shadow-sm" onSubmit={applyFilters}>
         <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <label className="block">
+            <span className="crm-label">Manager</span>
+            <select className="crm-input mt-1" value={filters.managerId} onChange={e => updateFilter('managerId', e.target.value)}>
+              <option value="">All available leads</option>
+              {managers.map(item => <option key={item._id} value={item._id}>{item.name} {item.employeeId}</option>)}
+            </select>
+          </label>
           <label className="block">
             <span className="crm-label">Employee</span>
             <select className="crm-input mt-1" value={filters.employeeId} onChange={(e) => updateFilter('employeeId', e.target.value)}>
               <option value="">All</option>
+              <option value="waiting">Awaiting caller</option>
               {employees.map((employee) => (
                 <option key={employee._id} value={employee._id}>
                   {employee.name}
@@ -251,6 +293,8 @@ const AdminReports = ({ initialView = 'reports' }) => {
         </section>
       )}
 
+      {selected.length > 0 && <button type="button" className="crm-button-primary" disabled={loading}
+        onClick={() => setWindowState({ action: 'assign', ids: selected })}>Assign leads ({selected.length})</button>}
       {loading ? (
         <div className="rounded-lg border border-line bg-white p-6 text-slate-600">Loading CRM records...</div>
       ) : (

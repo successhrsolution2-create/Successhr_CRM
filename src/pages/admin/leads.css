@@ -1,0 +1,21 @@
+.lead-panel { background: white; padding: clamp(.9rem, 1.55vw, 1.4rem); display: grid; gap: 1rem; border: 1px solid #d9e4e3; border-radius: 16px; min-width: 0; }
+.lead-panel > * { min-width: 0; }
+.lead-panel h2 { font: bold clamp(1.65rem, 3vw, 2.3rem)/1.3 var(--font-serif, Georgia, serif); }
+.lead-panel p { color: #526774; line-height: 1.6; }
+.lead-panel [role=alert] { color: #a32138; margin-right: auto; }
+.lead-panel input[type=file] { border: 1px dashed #8db5ab; background: #f6faf9; width: 100%; border-radius: 10px; padding: 1rem; }
+.lead-panel input::file-selector-button { color: #04665f; font-weight: bold; cursor: pointer; margin-right: 1rem; }
+.lead-panel fieldset, .lead-owner { min-width: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+.lead-owner { border-radius: 12px; padding: 1.2rem; background: #edf7f3; border: 1px solid #d2e5df; align-items: center; }
+.lead-owner p { font-size: .92rem; }
+.lead-panel label { display: flex; flex-direction: column; font-size: .95rem; gap: 6px; color: #284851; font-weight: 600; min-width: 0; }
+.lead-panel :is(label input,textarea,select) { width: 100%; min-height: 44px; font: 400 1rem/1.4 var(--font-sans, sans-serif); background: white; border-radius: 8px; border: 1px solid #c7d9d5; padding: .55rem .65rem; color: #182d36; }
+.lead-panel :is(input,textarea,select):disabled { background: #f7f9f9; opacity: 1; }
+.lead-panel footer { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; border-top: 1px solid #dee8e6; padding-top: .65rem; }
+.lead-panel footer button { min-height: 34px; padding-block: .35rem; }
+.lead-preview { overflow: auto; max-height: 36vh; }
+.lead-preview table { width: 100%; text-align: left; white-space: nowrap; }
+.lead-preview :is(th,td) { border-bottom: 1px solid #dfe9e6; padding: .65rem; }
+.lead-preview thead { position: sticky; top: 0; background: #eff5f3; }
+.lead-panel input[type=checkbox] { accent-color: #04665f; }
+.lead-panel button:disabled { opacity: .5; cursor: not-allowed; }
