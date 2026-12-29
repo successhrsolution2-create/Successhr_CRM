@@ -109,8 +109,8 @@ export const activeTone = {
 }
 
 export const redirectPathForRole = (role) => {
-  if (role === 'crm_super_admin') return '/admin/dashboard'
-  if (role === 'crm_employee') return '/employee/candidates'
+  if (role === 'crm_super_admin') return '/admin/overview'
+  if (role === 'crm_employee') return '/employee/dashboard'
   return '/login'
 }
 

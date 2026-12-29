@@ -1,0 +1,83 @@
+.wd-home {
+  --wd-line: #d9e6e3;
+  --wd-accent: #086b63;
+  --wd-muted: #516b78;
+  --wd-serif: var(--font-serif, Georgia, serif);
+  container-type: inline-size;
+  color: #172f38;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+.wd-home :is(header,footer), .wd-tools, .wd-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.wd-home header { justify-content: space-between; }
+.wd-home h1 { font: 700 clamp(2.2rem,4vw,3.4rem)/1.12 var(--wd-serif); margin: .35rem 0; }
+.wd-home h2 { font-size: 1.2rem; font-weight: 700; }
+.wd-home p, .wd-home small { color: var(--wd-muted); }
+.wd-home .wd-date, .wd-home a, .wd-home button { font-weight: 600; color: var(--wd-accent); }
+.wd-home [role=alert] { color: #a12640; }
+.wd-home button:disabled { opacity: .55; }
+.wd-home :is(a,button):focus-visible { outline: 3px solid #58a897; outline-offset: 1px; }
+.wd-tools button, .wd-records button, .wd-records li > a {
+  padding: .55rem .95rem;
+  border: 1px solid #bcd6d1;
+  border-radius: .5rem;
+  background: white;
+  text-align: center;
+}
+.wd-tools button[aria-pressed=true], .wd-records li > :last-child { color: #fff; background: var(--wd-accent); border-color: var(--wd-accent); }
+.wd-cards, .wd-panels { display: grid; gap: 1rem; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.wd-panels { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
+.wd-cards button, .wd-panel {
+  padding: clamp(.95rem,2cqw,1.55rem);
+  border: 1px solid var(--wd-line);
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #152e340b;
+}
+.wd-cards button { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .75rem; text-align: left; }
+.wd-cards button:is([aria-pressed=true],:hover) { border-color: #4d9e91; background: #f3fbf8; }
+.wd-cards button span:first-child { grid-column: 1/-1; color: var(--wd-muted); }
+.wd-cards strong { font: 700 clamp(1.7rem,3cqw,2.4rem)/1 var(--wd-serif); color: #172f38; }
+.wd-breakdown { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 1.25rem; margin-top: .7rem; }
+.wd-ring { display: grid; width: min(100%, 9.5rem); aspect-ratio: 1; margin: auto; border-radius: 50%; padding: 13%; place-items: center; }
+.wd-ring span { width: 100%; aspect-ratio: 1; display: grid; place-items: center; background: white; border-radius: 50%; font: 700 clamp(1.1rem,2cqw,1.7rem)/1 var(--wd-serif); }
+.wd-breakdown button, .wd-shortcuts :is(a,button) { display: flex; width: 100%; align-items: center; text-align: left; gap: .6rem; padding: .48rem .25rem; }
+.wd-breakdown button:hover, .wd-shortcuts :is(a,button):hover { background: #f0f8f6; }
+.wd-breakdown i { width: .65rem; height: .65rem; border-radius: 50%; }
+.wd-breakdown strong, .wd-shortcuts :is(a,button)::after { margin-left: auto; color: #18363a; }
+.wd-shortcuts :is(a,button) { border-bottom: 1px solid var(--wd-line); padding: 1rem .25rem; }
+.wd-shortcuts :last-child { border-bottom: 0; }
+.wd-shortcuts :is(a,button)::after { content: '›'; font-size: 1.25rem; }
+.wd-records header { margin-bottom: .9rem; }
+.wd-records ul { padding: 0; margin: 0; list-style: none; }
+.wd-records li {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
+  align-items: center;
+  padding: .85rem 0;
+  border-top: 1px solid var(--wd-line);
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+.wd-records li > div { display: grid; min-width: 0; gap: .2rem; }
+.wd-records footer { justify-content: flex-end; padding-top: .75rem; }
+@container (width < 800px) {
+  .wd-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; }
+  .wd-panels { grid-template-columns: minmax(0,1fr); }
+  .wd-breakdown { grid-template-columns: minmax(0,10rem) 1fr; }
+}
+@container (width < 570px) {
+  .wd-records li { grid-template-columns: minmax(0,1fr) auto; gap: .5rem; }
+  .wd-records li > div:nth-child(2), .wd-records li > div:nth-child(3) { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; }
+  .wd-records li > :last-child { grid-column: 2; grid-row: 1/4; }
+  .wd-breakdown { grid-template-columns: 34% minmax(0,1fr); gap: .55rem; }
+  .wd-cards button { font-size: .9rem; padding: .8rem; }
+  .wd-ring { padding: 11%; }
+  .wd-records footer { justify-content: center; font-size: .85rem; }
+}
+@container (width < 305px) {
+  .wd-breakdown { grid-template-columns: minmax(0,1fr); }
+  .wd-ring { width: 6.5rem; padding: .85rem; }
+}

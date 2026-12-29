@@ -12,7 +12,7 @@ function Assignment({ options, owner, setOwner }) {
     <section className="lead-owner">
       <div>
         <strong>Assign leads</strong>
-        <p>{owner.employeeId ? 'The caller will see these leads in Candidates.' : 'Choose a caller or leave leads with the manager for distribution.'}</p>
+        <p>{owner.employeeId ? 'The caller will see these leads in Candidates.' : 'Choose a caller or let the selected manager handle calls directly.'}</p>
       </div>
       <label>Manager
         <select disabled={Boolean(options.myManagerId)} value={owner.managerId} onChange={e => setOwner({ ...owner, managerId: e.target.value })}>
@@ -22,7 +22,7 @@ function Assignment({ options, owner, setOwner }) {
       </label>
       <label>CRM employee
         <select value={owner.employeeId} onChange={e => setOwner({ ...owner, employeeId: e.target.value })}>
-          <option value="">{owner.managerId ? 'Keep with manager' : 'Select employee'}</option>
+          <option value="">{owner.managerId ? 'Manager handles calls' : 'Select employee'}</option>
           {options.employees.map(option)}
         </select>
       </label>
@@ -74,7 +74,7 @@ function ImportSummary({ results, sheet }) {
   </section>
 }
 
-export function LeadEditor({ action, candidate, ids, caller = false, onClose, onSaved, setBusy }) {
+export function LeadEditor({ action, candidate, ids, caller = false, onClose, onSaved, setBusy, onEdit }) {
   const [options, setOptions] = useState(null)
   const [owner, setOwner] = useState({ employeeId: '', managerId: '' })
   const [sheet, setSheet] = useState(null)
@@ -136,8 +136,12 @@ export function LeadEditor({ action, candidate, ids, caller = false, onClose, on
         onClose()
       } else {
         const path = caller ? '/candidates/leads' : '/admin/leads'
+        const editsForSave = { ...edits }
+        if (!adding && Object.hasOwn(edits, 'interestedReason') && !Object.hasOwn(edits, 'interestedStatus')) {
+          editsForSave.interestedStatus = details.interestedStatus
+        }
         if (adding) await api.post(path, { ...owner, details: edits })
-        else await api.put(path + '/' + candidate._id, { details: edits, updatedAt: candidate.updatedAt })
+        else await api.put(path + '/' + candidate._id, { details: editsForSave, updatedAt: candidate.updatedAt })
         onSaved?.(adding ? 'Candidate added' : 'Candidate updated')
         onClose()
       }
@@ -172,6 +176,7 @@ export function LeadEditor({ action, candidate, ids, caller = false, onClose, on
     <footer>
       {error && <p role="alert">{error}</p>}
       <button type="button" className="crm-button-secondary" onClick={onClose} disabled={saving}>{result || viewing ? 'Close' : 'Cancel'}</button>
+      {viewing && onEdit && <button type="button" className="crm-button-primary" onClick={onEdit}>Edit candidate</button>}
       {!viewing && !result && <button className="crm-button-primary" type="submit" disabled={disabled}>
         {saving ? 'Working…' : importing ? 'Import and assign (' + selected.length + ')' : assigning ? 'Assign leads' : adding ? 'Add candidate' : 'Update candidate'}
       </button>}
@@ -181,8 +186,24 @@ export function LeadEditor({ action, candidate, ids, caller = false, onClose, on
 
 export default function LeadWorkspace({ action, onClose, ...props }) {
   const [busy, setBusy] = useState(false)
+  const [record, setRecord] = useState(null)
+  const [error, setError] = useState('')
+  const [editing, setEditing] = useState(action === 'edit')
+  const id = props.id || props.candidate?._id
+  useEffect(() => {
+    if (!id) return
+    const controller = new AbortController()
+    const path = props.caller ? '/candidates/' : '/admin/leads/'
+    api.get(path + id, { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setRecord(data.data.candidate) })
+      .catch(err => { if (!controller.signal.aborted) setError(err.response?.data?.message || 'Could not open this candidate.') })
+    return () => controller.abort()
+  }, [id, props.caller])
+  const mode = editing ? 'edit' : action
   const titles = { add: 'Add CRM candidate', edit: 'Edit CRM candidate', view: 'Candidate details', import: 'Import Excel', assign: 'Assign leads' }
-  return <FormWindow title={titles[action]} onClose={onClose} busy={busy} compact>
-    <LeadEditor {...props} action={action} onClose={onClose} setBusy={setBusy} />
+  return <FormWindow title={titles[mode]} onClose={onClose} busy={busy} compact>
+    {error ? <p role="alert">{error}</p> : id && !record ? <p role="status">Loading candidate…</p> :
+      <LeadEditor {...props} candidate={record ? { ...props.candidate, ...record } : props.candidate}
+        action={mode} onClose={onClose} setBusy={setBusy} onEdit={() => setEditing(true)} />}
   </FormWindow>
 }

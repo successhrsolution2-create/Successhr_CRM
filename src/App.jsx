@@ -7,6 +7,7 @@ import RoleGuard from './components/RoleGuard.jsx'
 import { logout } from './store/authSlice.js'
 import { redirectPathForRole } from './utils/helpers.js'
 import LoginPage from './pages/LoginPage.jsx'
+import WorkspaceDashboard from './pages/WorkspaceDashboard.jsx'
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import ManageEmployees from './pages/admin/ManageEmployees.jsx'
 import AdminReports from './pages/admin/AdminReports.jsx'
@@ -14,13 +15,15 @@ import CandidateList from './pages/employee/CandidateList.jsx'
 import CandidateForm from './pages/employee/CandidateForm.jsx'
 
 const adminLinks = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: 'grid' },
+  { to: '/admin/overview', label: 'Dashboard', icon: 'grid' },
+  { to: '/admin/dashboard', label: 'CRM activity', icon: 'table' },
   { to: '/admin/employees', label: 'Employees', icon: 'users' },
   { to: '/admin/candidates', label: 'Candidates', icon: 'candidate' },
   { to: '/admin/reports', label: 'Reports', icon: 'table' }
 ]
 
 const employeeLinks = [
+  { to: '/employee/dashboard', label: 'Dashboard', icon: 'grid' },
   { to: '/employee/candidates', label: 'Candidates', icon: 'candidate' },
   { to: '/employee/candidates/new', label: 'Add Candidate', icon: 'plus' }
 ]
@@ -341,13 +344,14 @@ const App = () => {
       <Route element={<Shell />}>
         <Route index element={<HomeRedirect />} />
         <Route element={<RoleGuard allowedRoles={['crm_super_admin']} />}>
+          <Route path="/admin/overview" element={<WorkspaceDashboard role="crm_super_admin" />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/employees" element={<ManageEmployees />} />
           <Route path="/admin/candidates" element={<AdminReports initialView="candidates" />} />
           <Route path="/admin/reports" element={<AdminReports initialView="reports" />} />
         </Route>
         <Route element={<RoleGuard allowedRoles={['crm_employee']} />}>
-          <Route path="/employee/dashboard" element={<Navigate to="/employee/candidates" replace />} />
+          <Route path="/employee/dashboard" element={<WorkspaceDashboard role="crm_employee" />} />
           <Route path="/employee/candidates" element={<CandidateList />} />
         </Route>
       </Route>

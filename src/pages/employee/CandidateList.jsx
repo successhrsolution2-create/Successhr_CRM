@@ -689,6 +689,45 @@ const CandidateList = () => {
       cellClassName: 'w-14 text-center font-semibold text-slate-500',
       render: (row, rowIndex) => row.serialNumber || serialStart + rowIndex + 1
     },
+    {
+      key: 'actions',
+      label: 'Actions',
+      render: (row) => (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="h-8 rounded-md border border-line bg-white px-3 text-xs font-semibold text-brand-blue-dark transition hover:border-brand-blue hover:bg-brand-blue-soft"
+            onClick={(event) => {
+              event.stopPropagation()
+              setViewCandidate(row)
+            }}
+          >
+            View
+          </button>
+          <button
+            type="button"
+            className="h-8 rounded-md border border-line bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blue-soft"
+            onClick={(event) => {
+              event.stopPropagation()
+              updateCandidate(row)
+            }}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="h-8 rounded-md bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={deletingId === row._id || bulkDeleting}
+            onClick={(event) => {
+              event.stopPropagation()
+              requestDeleteCandidate(row)
+            }}
+          >
+            {deletingId === row._id ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
+      )
+    },
     { key: 'candidateName', label: 'Name' },
     { key: 'mobileNumber', label: 'Mobile' },
     { key: 'jobProfile', label: 'Job Profile' },
@@ -716,45 +755,6 @@ const CandidateList = () => {
       key: 'lastUpdatedAt',
       label: 'Last Update',
       render: (row) => formatDateTime(row.updatedAt)
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      render: (row) => (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="h-8 rounded-md border border-line bg-white px-3 text-xs font-semibold text-brand-blue-dark transition hover:border-brand-blue hover:bg-brand-blue-soft"
-            onClick={(event) => {
-              event.stopPropagation()
-              setViewCandidate(row)
-            }}
-          >
-            View
-          </button>
-          <button
-            type="button"
-            className="h-8 rounded-md border border-line bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blue-soft"
-            onClick={(event) => {
-              event.stopPropagation()
-              updateCandidate(row)
-            }}
-          >
-            Update
-          </button>
-          <button
-            type="button"
-            className="h-8 rounded-md bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={deletingId === row._id || bulkDeleting}
-            onClick={(event) => {
-              event.stopPropagation()
-              requestDeleteCandidate(row)
-            }}
-          >
-            {deletingId === row._id ? 'Deleting...' : 'Delete'}
-          </button>
-        </div>
-      )
     }
   ]
 

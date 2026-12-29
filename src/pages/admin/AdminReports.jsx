@@ -119,7 +119,7 @@ const AdminReports = ({ initialView = 'reports' }) => {
     }
   }
 
-  const canManage = row => !myManagerId || row.managerId === myManagerId
+  const canManage = row => !myManagerId || (row.managerId?._id || row.managerId) === myManagerId
   const available = candidates.filter(canManage).map(r => r._id)
   const columns = [
     {
@@ -130,9 +130,10 @@ const AdminReports = ({ initialView = 'reports' }) => {
         onChange={e => setSelected(e.target.checked ? [...selected, row._id] : selected.filter(id => id !== row._id))} />
     },
     {
-      key: 'actions', label: 'Actions', render: row => <div className="flex gap-3 text-sm font-semibold text-primary">
+      key: 'actions', label: 'Actions', render: row => <div className="flex items-center gap-2 text-sm font-semibold text-primary">
         <button type="button" onClick={() => setWindowState({ action: 'view', candidate: row })}>View</button>
-        {canManage(row) && <button type="button" onClick={() => setWindowState({ action: 'edit', candidate: row })}>Edit</button>}
+        {canManage(row) && <button type="button" className="crm-button-primary" aria-label={'Edit ' + row.candidateName}
+          onClick={() => setWindowState({ action: 'edit', candidate: row })}>Edit</button>}
       </div>
     },
     { key: 'candidateName', label: 'Candidate' },
@@ -142,7 +143,7 @@ const AdminReports = ({ initialView = 'reports' }) => {
     {
       key: 'employee',
       label: 'Employee',
-      render: (row) => row.recruiter?.name || '-'
+      render: (row) => row.recruiter?.name || row.manager?.name || '-'
     },
     {
       key: 'interested',
@@ -213,7 +214,7 @@ const AdminReports = ({ initialView = 'reports' }) => {
             <span className="crm-label">Employee</span>
             <select className="crm-input mt-1" value={filters.employeeId} onChange={(e) => updateFilter('employeeId', e.target.value)}>
               <option value="">All</option>
-              <option value="waiting">Awaiting caller</option>
+              <option value="waiting">Manager handles calls</option>
               {employees.map((employee) => (
                 <option key={employee._id} value={employee._id}>
                   {employee.name}

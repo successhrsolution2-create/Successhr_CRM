@@ -23,49 +23,59 @@ export const fetchDashboardStats = createAsyncThunk('candidates/fetchStats', asy
   }
 })
 
+const initialState = {
+  items: [],
+  pagination: null,
+  stats: null,
+  status: 'idle',
+  statsStatus: 'idle',
+  error: null
+}
+
 const candidateSlice = createSlice({
   name: 'candidates',
-  initialState: {
-    items: [],
-    pagination: null,
-    stats: null,
-    status: 'idle',
-    statsStatus: 'idle',
-    error: null
-  },
+  initialState,
   reducers: {
-    clearCandidateState: (state) => {
-      state.items = []
-      state.pagination = null
-      state.stats = null
-      state.status = 'idle'
-      state.statsStatus = 'idle'
-      state.error = null
-    }
+    clearCandidateState: () => initialState
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMyCandidates.pending, (state) => {
+      .addCase('auth/login/fulfilled', () => initialState)
+      .addCase('auth/logout/fulfilled', () => initialState)
+      .addCase('auth/logout/rejected', () => initialState)
+      .addCase('auth/clearAuth', () => initialState)
+      .addCase('auth/refresh/rejected', () => initialState)
+      .addCase(fetchMyCandidates.pending, (state, action) => {
+        state.listRequest = action.meta.requestId
         state.status = 'loading'
         state.error = null
       })
       .addCase(fetchMyCandidates.fulfilled, (state, action) => {
+        if (state.listRequest !== action.meta.requestId) return
+        state.listRequest = null
         state.status = 'succeeded'
         state.items = action.payload?.candidates || []
         state.pagination = action.payload?.pagination || null
       })
       .addCase(fetchMyCandidates.rejected, (state, action) => {
+        if (state.listRequest !== action.meta.requestId) return
+        state.listRequest = null
         state.status = 'failed'
         state.error = action.payload
       })
-      .addCase(fetchDashboardStats.pending, (state) => {
+      .addCase(fetchDashboardStats.pending, (state, action) => {
+        state.statsRequest = action.meta.requestId
         state.statsStatus = 'loading'
       })
       .addCase(fetchDashboardStats.fulfilled, (state, action) => {
+        if (state.statsRequest !== action.meta.requestId) return
+        state.statsRequest = null
         state.statsStatus = 'succeeded'
         state.stats = action.payload
       })
       .addCase(fetchDashboardStats.rejected, (state, action) => {
+        if (state.statsRequest !== action.meta.requestId) return
+        state.statsRequest = null
         state.statsStatus = 'failed'
         state.error = action.payload
       })
